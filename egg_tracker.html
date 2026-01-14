@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egg Collection Tracker - Farm Houses 1, 2, 3</title>
+    <!-- Google Fonts for calligraphy (title) and graffiti-style handwriting (special occurrences heading) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Permanent+Marker&display=swap">
+    <style>
+        :root {
+            --green: #4CAF50;
+            --mustard: #FFDB58;
+            --black: #000000;
+            --white: #FFFFFF;
+            --light-bg: #f8fff8;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background: var(--white);
+            color: var(--black);
+        }
+        h1 {
+            text-align: center;
+            font-family: 'Pacifico', cursive;
+            color: var(--green);
+            font-size: 3.8em;
+            text-shadow: 4px 4px var(--mustard);
+            margin-bottom: 10px;
+        }
+        h2 {
+            text-align: center;
+            font-family: 'Permanent Marker', cursive;
+            color: var(--mustard);
+            font-size: 3em;
+            text-shadow: 3px 3px var(--green);
+            margin: 40px 0 20px;
+        }
+        .form-container {
+            background: var(--light-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            margin-bottom: 40px;
+            border: 4px solid var(--green);
+        }
+        label {
+            display: block;
+            margin: 15px 0 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        input[type="date"], input[type="number"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--green);
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        button {
+            margin-top: 25px;
+            padding: 14px 28px;
+            background-color: var(--green);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #388E3C;
+        }
+        .clear-btn {
+            background-color: #f44336;
+            margin-left: 15px;
+        }
+        .clear-btn:hover {
+            background-color: #c62828;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            color: white;
+            font-size: 1.2em;
+        }
+        #recordsTable th {
+            background: var(--green);
+        }
+        #occTable th {
+            background: var(--mustard);
+            color: var(--black);
+        }
+        tr:hover {
+            background-color: #f0f8f0;
+        }
+        tr:nth-child(even) {
+            background-color: #f5fff5;
+        }
+        .totals {
+            margin-top: 30px;
+            font-weight: bold;
+            font-size: 1.6em;
+            text-align: center;
+            color: var(--green);
+        }
+    </style>
+</head>
+<body>
+    <h1>Egg Collection Tracker 🐔🥚</h1>
+
+    <div class="form-container">
+        <form id="eggForm">
+            <label for="date">Date</label>
+            <input type="date" id="date" required>
+
+            <label for="house1">House 1 🏠 - Eggs Collected</label>
+            <input type="number" id="house1" min="0" value="0" required>
+
+            <label for="house2">House 2 🏠 - Eggs Collected</label>
+            <input type="number" id="house2" min="0" value="0" required>
+
+            <label for="house3">House 3 🏠 - Eggs Collected</label>
+            <input type="number" id="house3" min="0" value="0" required>
+
+            <button type="submit">Add Collection</button>
+            <button type="button" class="clear-btn" onclick="clearAllData()">Clear All Egg Data</button>
+        </form>
+    </div>
+
+    <table id="recordsTable">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>House 1</th>
+                <th>House 2</th>
+                <th>House 3</th>
+                <th>Total Eggs</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div class="totals" id="grandTotals">
+        Grand Total Eggs: 0
+    </div>
+
+    <h2>Special Occurrences 📝</h2>
+
+    <div class="form-container">
+        <form id="occurrenceForm">
+            <label for="occDate">Week Starting Date (e.g., Monday of the week)</label>
+            <input type="date" id="occDate" required>
+
+            <label for="occurrence">Special Occurrence / Weekly Note</label>
+            <textarea id="occurrence" rows="5" placeholder="e.g., Vet visit, new chicks hatched, feed change, weather issues, etc."></textarea>
+
+            <button type="submit">Add Note</button>
+            <button type="button" class="clear-btn" onclick="clearOccurrences()">Clear All Notes</button>
+        </form>
+    </div>
+
+    <table id="occTable">
+        <thead>
+            <tr>
+                <th>Week/Date</th>
+                <th>Special Occurrence</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <script>
+        // Egg collections
+        const form = document.getElementById('eggForm');
+        const tableBody = document.querySelector('#recordsTable tbody');
+        const grandTotals = document.getElementById('grandTotals');
+        const STORAGE_KEY = 'eggCollections';
+
+        // Special occurrences
+        const occForm = document.getElementById('occurrenceForm');
+        const occTableBody = document.querySelector('#occTable tbody');
+        const OCC_STORAGE_KEY = 'eggSpecialOccurrences';
+
+        // Set today's date as default for both forms
+        document.getElementById('date').valueAsDate = new Date();
+        document.getElementById('occDate').valueAsDate = new Date();
+
+        // Load egg data
+        function loadData() {
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            data.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            tableBody.innerHTML = '';
+            let totalEggs = 0;
+            let totalHouse1 = 0;
+            let totalHouse2 = 0;
+            let totalHouse3 = 0;
+
+            data.forEach(record => {
+                const recordTotal = record.house1 + record.house2 + record.house3;
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.date}</td>
+                    <td>${record.house1}</td>
+                    <td>${record.house2}</td>
+                    <td>${record.house3}</td>
+                    <td>${recordTotal}</td>
+                `;
+                tableBody.appendChild(row);
+
+                totalEggs += recordTotal;
+                totalHouse1 += record.house1;
+                totalHouse2 += record.house2;
+                totalHouse3 += record.house3;
+            });
+
+            grandTotals.innerHTML = `
+                Grand Totals 🥚 → House 1: <span style="color:var(--mustard);">${totalHouse1}</span> | 
+                House 2: <span style="color:var(--mustard);">${totalHouse2}</span> | 
+                House 3: <span style="color:var(--mustard);">${totalHouse3}</span> | 
+                Overall: <span style="color:var(--mustard);">${totalEggs}</span>
+            `;
+        }
+
+        // Add egg record
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const date = document.getElementById('date').value;
+            const house1 = parseInt(document.getElementById('house1').value) || 0;
+            const house2 = parseInt(document.getElementById('house2').value) || 0;
+            const house3 = parseInt(document.getElementById('house3').value) || 0;
+
+            const existingData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const duplicateIndex = existingData.findIndex(r => r.date === date);
+            
+            const newRecord = { date, house1, house2, house3 };
+            
+            if (duplicateIndex !== -1) {
+                if (confirm(`Entry for ${date} already exists. Overwrite it?`)) {
+                    existingData[duplicateIndex] = newRecord;
+                } else {
+                    return;
+                }
+            } else {
+                existingData.push(newRecord);
+            }
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(existingData));
+            
+            document.getElementById('house1').value = 0;
+            document.getElementById('house2').value = 0;
+            document.getElementById('house3').value = 0;
+            
+            loadData();
+        });
+
+        // Clear egg data
+        function clearAllData() {
+            if (confirm('Are you sure you want to delete ALL egg records? This cannot be undone.')) {
+                localStorage.removeItem(STORAGE_KEY);
+                loadData();
+            }
+        }
+
+        // Load special occurrences
+        function loadOccurrences() {
+            const data = JSON.parse(localStorage.getItem(OCC_STORAGE_KEY)) || [];
+            data.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            occTableBody.innerHTML = '';
+            data.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.date}</td>
+                    <td style="text-align:left;">${record.description.replace(/\n/g, '<br>')}</td>
+                `;
+                occTableBody.appendChild(row);
+            });
+        }
+
+        // Add occurrence
+        occForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const date = document.getElementById('occDate').value;
+            const description = document.getElementById('occurrence').value.trim();
+            
+            if (description) {
+                const existingData = JSON.parse(localStorage.getItem(OCC_STORAGE_KEY)) || [];
+                existingData.push({ date, description });
+                localStorage.setItem(OCC_STORAGE_KEY, JSON.stringify(existingData));
+                
+                document.getElementById('occurrence').value = '';
+                loadOccurrences();
+            }
+        });
+
+        // Clear occurrences
+        function clearOccurrences() {
+            if (confirm('Are you sure you want to delete ALL special occurrences? This cannot be undone.')) {
+                localStorage.removeItem(OCC_STORAGE_KEY);
+                loadOccurrences();
+            }
+        }
+
+        // Initial load
+        loadData();
+        loadOccurrences();
+    </script>
+</body>
+</html>
